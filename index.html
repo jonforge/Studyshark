@@ -57,8 +57,7 @@ function create ()
 
 	lands = this.physics.add.staticGroup();
 
-	var grounds = lands.create(400, 568, 'land');
-	grounds.setScale(800 / groundss.width).refreshBody();
+	lands.create(400, 568, 'land').setScale(6).refreshBody();
 
 	lands.create(600, 400, 'land');
 	lands.create(600, 400, 'land');
