@@ -1,1 +1,180 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
+<html>
+	
+<head>
+	
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+	
+</head>
+
+<body>
+
+<script> 	
+var config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+	physics: {
+		default: 'arcade',
+		arcade: {
+			gravity: {y: 300},
+			debug: false
+	}
+	},
+    scene: {
+        preload: preload,
+        create: create,
+        update: update
+    }
+};
+
+var game = new Phaser.Game(config);
+
+function preload ()
+{
+	this.load.image('campusfront', 'assets/campusfront.png');
+	this.load.image('land', 'assets/land.png');
+	this.load.image('book', 'assets/book.png');
+	this.load.image('beer', 'assets/beer.png');
+	this.load.spritesheet('Studyshark',
+		'assets/Studyshark.png',
+		{ frameWidth: 32, frameHeight: 48 }
+	);
+}
+
+	var lands;
+	var player;
+	var cursors;
+	var books;
+	var score = 0;
+	var scoreText;
+	var beers;
+	var gameOver = false;
+	
+function create ()
+{
+	this.add.image(400, 300, 'campusfront');
+
+	lands = this.physics.add.staticGroup();
+
+	lands.create(400, 568, 'land').setScale(2).refreshBody();
+
+	lands.create(600, 400, 'land');
+	lands.create(600, 400, 'land');
+	lands.create(750, 220, 'land');
+	lands.create(50, 250, 'land'); // Test land
+	
+	this.add.image(400, 300, 'book');
+	player = this.physics.add.sprite(100, 450, 'Studyshark');
+
+	player.setBounce(0.2);
+	player.setCollideWorldBounds(true);
+
+	this.anims.create({
+		key: 'left',
+		frames: this.anims.generateFrameNumbers('Studyshark', {bookt: 0, end: 3}),
+		frameRate:10,
+		repeat:-1
+});
+	this.anims.create({
+		key: 'turn',
+		frames: [{key: 'Studyshark', frame: 4}],
+		frameRate: 20
+	});
+
+	this.anims.create({
+		key: 'right',
+		frames: this.anims.generateFrameNumbers('Studyshark', {bookt: 5, end: 8}),
+		frameRate: 10,
+		repeat: -1
+	});
+	this.physics.add.collider(player, lands);
+
+	cursors = this.input.keyboard.createCursorKeys();
+
+	books = this.physics.add.group({
+    key: 'book',
+    repeat: 11,
+    setXY: { x: 12, y: 0, stepX: 70 }
+})
+	this.physics.add.collider(books, lands);
+	this.physics.add.overlap(player, books, collectbook, null, this);	
+		beers = this.physics.add.group();
+
+	this.physics.add.collider(beers, lands);
+
+	this.physics.add.collider(player, beers, hitbeer, null, this);
+
+books.children.iterate(function (child) {
+    child.setBounceY(Phaser.Math.FloatBetween(0.4, 0.8));
+
+});
+		
+	scoreText = this.add.text(16, 16, 'score: 0', {fontSize: '32px', fill: '#000' }); 
+	 
+
+	}
+		function collectbook (player, book) { 
+			book.disableBody(true, true);
+
+	 score += 10;
+	 scoreText.setText('Score: ' + score);
+	 
+	if (books.countActive(true) === 0)
+	 
+	 {
+		 books.children.iterate(function (child) {
+			 child.enableBody(true, child.x, 0, true, true);
+		
+		 });
+		 	 var x = player.x < 400 ? Phaser.Math.Between(400, 800) : Phaser.Math.Between(0, 400);
+			 var beer = beers.create(x, 16, 'beer');
+			 beer.setBounce(1);
+			 beer.setCollideWorldBounds(true);
+			 beer.setVelocity(Phaser.Math.Between(-200, 200), 20);
+	 } 
+		}
+		 
+function hitbeer (player, beer)
+	{ 
+		this.physics.pause();
+
+		player.setTint(0xff0000);
+
+		player.anims.play('turn');
+
+		gameOver = true;
+	}
+	
+	
+function update ()
+{
+	if (cursors.left.isDown)
+	{player.setVelocityX(-160);
+
+	 player.anims.play('left', true);
+	}
+	else if (cursors.right.isDown)
+	{ player.setVelocityX(160);
+
+	 player.anims.play('right', true);
+	}
+	else
+	{
+		player.setVelocityX(0);
+
+		player.anims.play('turn');
+	}
+
+	if ((cursors.up.isDown || cursors.space.isDown) && player.body.touching.down)
+	{
+		player.setVelocityY(-330);
+	}
+cursors = this.input.keyboard.createCursorKeys();
+	this.input.keyboard.removeCapture('SPACE');
+}
+</script>
+
+
+</body>
+</html>
