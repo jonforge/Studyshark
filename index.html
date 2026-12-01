@@ -145,6 +145,10 @@ function hitbeer (player, beer)
 	{ 
 		this.physics.pause();
 
+		if (bgm) {
+			bgm.stop();
+		}
+
 		player.setTint(0xff0000);
 
 		player.anims.play('turn');
