@@ -155,6 +155,13 @@ function hitbeer (player, beer)
 		if (bgm) {
 			bgm.stop();
 		}
+		this.add.text(400,300, 'Game Over', {
+			fontSize: '64px',
+			fontStyle: 'bold',
+			color: '#ffffff',
+			stroke: '#000000',
+			strokeThickness: 6
+		}).setOrigin(0.5);
 	}
 	
 	
